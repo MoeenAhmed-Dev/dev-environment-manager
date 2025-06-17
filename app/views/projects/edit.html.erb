@@ -1,0 +1,173 @@
+<div class="max-w-4xl mx-auto">
+  <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+    <div class="px-4 py-5 sm:px-6">
+      <h3 class="text-lg leading-6 font-medium text-gray-900">Edit Project</h3>
+      <p class="mt-1 max-w-2xl text-sm text-gray-500">Update your development environment configuration</p>
+    </div>
+    
+    <%= form_with model: @project, local: true, class: "space-y-6" do |form| %>
+      <div class="px-4 py-5 sm:p-6">
+        <!-- Basic Project Info -->
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div>
+            <%= form.label :name, class: "block text-sm font-medium text-gray-700" %>
+            <%= form.text_field :name, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+            <% if @project.errors[:name].any? %>
+              <p class="mt-2 text-sm text-red-600"><%= @project.errors[:name].join(', ') %></p>
+            <% end %>
+          </div>
+          
+          <div>
+            <%= form.label :docker_compose_path, "Docker Compose Path (optional)", class: "block text-sm font-medium text-gray-700" %>
+            <%= form.text_field :docker_compose_path, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+          </div>
+        </div>
+        
+        <div class="mt-6">
+          <%= form.label :description, class: "block text-sm font-medium text-gray-700" %>
+          <%= form.text_area :description, rows: 3, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+          <% if @project.errors[:description].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= @project.errors[:description].join(', ') %></p>
+          <% end %>
+        </div>
+        
+        <!-- Containers -->
+        <div class="mt-8">
+          <h4 class="text-lg font-medium text-gray-900 mb-4">Containers</h4>
+          
+          <%= form.fields_for :project_containers do |container_form| %>
+            <div class="border border-gray-200 rounded-lg p-4 mb-4">
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <%= container_form.label :name, class: "block text-sm font-medium text-gray-700" %>
+                  <%= container_form.text_field :name, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                </div>
+                
+                <div>
+                  <%= container_form.label :image, class: "block text-sm font-medium text-gray-700" %>
+                  <%= container_form.text_field :image, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                </div>
+              </div>
+              
+              <div class="mt-4">
+                <%= container_form.label :command, "Command (optional)", class: "block text-sm font-medium text-gray-700" %>
+                <%= container_form.text_field :command, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+              </div>
+              
+              <!-- Port Mappings -->
+              <div class="mt-4">
+                <h5 class="text-sm font-medium text-gray-700 mb-2">Port Mappings</h5>
+                <%= container_form.fields_for :port_mappings do |port_form| %>
+                  <div class="flex space-x-2 mb-2">
+                    <%= port_form.text_field :host_port, placeholder: "Host Port", class: "block w-24 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                    <span class="text-gray-500">:</span>
+                    <%= port_form.text_field :container_port, placeholder: "Container Port", class: "block w-24 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                    <%= port_form.select :protocol, ['tcp', 'udp'], {}, class: "block w-20 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                  </div>
+                <% end %>
+              </div>
+              
+              <!-- Volume Mappings -->
+              <div class="mt-4">
+                <h5 class="text-sm font-medium text-gray-700 mb-2">Volume Mappings</h5>
+                <%= container_form.fields_for :volume_mappings do |volume_form| %>
+                  <div class="flex space-x-2 mb-2">
+                    <%= volume_form.text_field :host_path, placeholder: "Host Path", class: "block flex-1 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                    <span class="text-gray-500">:</span>
+                    <%= volume_form.text_field :container_path, placeholder: "Container Path", class: "block flex-1 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        
+        <!-- Databases -->
+        <div class="mt-8">
+          <h4 class="text-lg font-medium text-gray-900 mb-4">Databases</h4>
+          
+          <%= form.fields_for :project_databases do |db_form| %>
+            <div class="border border-gray-200 rounded-lg p-4 mb-4">
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <%= db_form.label :name, class: "block text-sm font-medium text-gray-700" %>
+                  <%= db_form.text_field :name, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                </div>
+                
+                <div>
+                  <%= db_form.label :database_type, class: "block text-sm font-medium text-gray-700" %>
+                  <%= db_form.select :database_type, ['postgresql', 'mysql', 'redis', 'mongodb'], {}, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                </div>
+              </div>
+              
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 mt-4">
+                <div>
+                  <%= db_form.label :host, class: "block text-sm font-medium text-gray-700" %>
+                  <%= db_form.text_field :host, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                </div>
+                
+                <div>
+                  <%= db_form.label :port, class: "block text-sm font-medium text-gray-700" %>
+                  <%= db_form.number_field :port, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                </div>
+                
+                <div>
+                  <%= db_form.label :database_name, class: "block text-sm font-medium text-gray-700" %>
+                  <%= db_form.text_field :database_name, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                </div>
+              </div>
+              
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-4">
+                <div>
+                  <%= db_form.label :username, class: "block text-sm font-medium text-gray-700" %>
+                  <%= db_form.text_field :username, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                </div>
+                
+                <div>
+                  <%= db_form.label :password_encrypted, "Password", class: "block text-sm font-medium text-gray-700" %>
+                  <%= db_form.password_field :password_encrypted, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        
+        <!-- Environment Variables -->
+        <div class="mt-8">
+          <h4 class="text-lg font-medium text-gray-900 mb-4">Environment Variables</h4>
+          
+          <%= form.fields_for :environment_variables do |env_form| %>
+            <div class="border border-gray-200 rounded-lg p-4 mb-4">
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <%= env_form.label :key, class: "block text-sm font-medium text-gray-700" %>
+                  <%= env_form.text_field :key, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                </div>
+                
+                <div>
+                  <%= env_form.label :value, class: "block text-sm font-medium text-gray-700" %>
+                  <%= env_form.text_field :value, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+                </div>
+              </div>
+              
+              <div class="mt-4">
+                <%= env_form.label :description, "Description (optional)", class: "block text-sm font-medium text-gray-700" %>
+                <%= env_form.text_field :description, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" %>
+              </div>
+              
+              <div class="mt-4">
+                <%= env_form.check_box :is_secret, class: "h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" %>
+                <%= env_form.label :is_secret, "Mark as secret", class: "ml-2 block text-sm text-gray-900" %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+      
+      <div class="px-4 py-3 bg-gray-50 text-right sm:px-6">
+        <%= link_to "Cancel", project_path(@project), class: "inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+        <%= form.submit "Update Project", class: "ml-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+      </div>
+    <% end %>
+  </div>
+</div> 

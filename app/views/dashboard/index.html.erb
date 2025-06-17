@@ -1,0 +1,165 @@
+<!-- System Stats -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="p-5">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <i class="fas fa-project-diagram text-2xl text-blue-600"></i>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Active Projects</dt>
+            <dd class="text-3xl font-semibold text-gray-900"><%= @system_stats[:running_projects] %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="p-5">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <i class="fas fa-cube text-2xl text-green-600"></i>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Running Containers</dt>
+            <dd class="text-3xl font-semibold text-gray-900"><%= @system_stats[:running_containers] %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="p-5">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <i class="fas fa-microchip text-2xl text-yellow-600"></i>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">CPU Usage</dt>
+            <dd class="text-3xl font-semibold text-gray-900"><%= @system_stats[:total_cpu_usage].round %>%</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="p-5">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <i class="fas fa-memory text-2xl text-purple-600"></i>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Memory Usage</dt>
+            <dd class="text-3xl font-semibold text-gray-900"><%= (@system_stats[:total_memory_usage] / 1024.0).round(1) %>GB</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Projects List -->
+<div class="bg-white shadow overflow-hidden sm:rounded-md">
+  <div class="px-4 py-5 sm:px-6 flex justify-between items-center">
+    <div>
+      <h3 class="text-lg leading-6 font-medium text-gray-900">Your Projects</h3>
+      <p class="mt-1 max-w-2xl text-sm text-gray-500">Manage your development environments</p>
+    </div>
+    <%= link_to new_project_path, class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700" do %>
+      <i class="fas fa-plus mr-2"></i>
+      New Project
+    <% end %>
+  </div>
+  
+  <ul class="divide-y divide-gray-200">
+    <% @projects.each do |project| %>
+      <li class="px-4 py-4 hover:bg-gray-50">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center min-w-0 flex-1">
+            <div class="flex-shrink-0">
+              <i class="fas fa-folder text-2xl <%= project.running? ? 'text-blue-600' : 'text-gray-400' %>"></i>
+            </div>
+            <div class="ml-4 min-w-0 flex-1">
+              <div class="flex items-center">
+                <span class="status-indicator status-<%= project.status %>"></span>
+                <h4 class="text-lg font-medium text-gray-900"><%= project.name %></h4>
+              </div>
+              <p class="text-sm text-gray-500 mt-1"><%= project.description %></p>
+              
+              <!-- Container Status -->
+              <div class="mt-3 space-y-1">
+                <% project.project_containers.each do |container| %>
+                  <div class="flex items-center text-xs text-gray-600">
+                    <span class="status-indicator status-<%= container.status %>"></span>
+                    <span class="font-medium"><%= container.name %></span>
+                    <% if container.port_mappings.any? %>
+                      <span class="ml-2 text-gray-400">(port <%= container.port_mappings.first.host_port %>)</span>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex items-center space-x-2">
+            <div class="text-right text-sm text-gray-500 mr-4">
+              <% usage = project.resource_usage %>
+              <div>CPU: <%= usage[:cpu_percent].round %>%</div>
+              <div>RAM: <%= usage[:memory_mb].round %>MB</div>
+            </div>
+            
+            <% if project.running? %>
+              <%= link_to stop_project_path(project), method: :patch, class: "inline-flex items-center px-3 py-1.5 border border-gray-300 text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50" do %>
+                <i class="fas fa-stop mr-1"></i>
+                Stop
+              <% end %>
+            <% else %>
+              <%= link_to start_project_path(project), method: :patch, class: "inline-flex items-center px-3 py-1.5 border border-green-300 text-xs font-medium rounded text-green-700 bg-green-50 hover:bg-green-100" do %>
+                <i class="fas fa-play mr-1"></i>
+                Start
+              <% end %>
+            <% end %>
+            
+            <%= link_to project_path(project), class: "inline-flex items-center px-3 py-1.5 border border-gray-300 text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50" do %>
+              <i class="fas fa-cog mr-1"></i>
+              Settings
+            <% end %>
+          </div>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</div>
+
+<!-- Recent Activity -->
+<div class="mt-8 bg-white shadow overflow-hidden sm:rounded-md">
+  <div class="px-4 py-5 sm:px-6">
+    <h3 class="text-lg leading-6 font-medium text-gray-900">Recent Activity</h3>
+    <p class="mt-1 max-w-2xl text-sm text-gray-500">Latest actions in your development environments</p>
+  </div>
+  
+  <ul class="divide-y divide-gray-200">
+    <% @recent_activity.each do |activity| %>
+      <li class="px-4 py-4">
+        <div class="flex items-center space-x-3">
+          <div class="flex-shrink-0">
+            <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+              <i class="fas fa-play text-green-600 text-sm"></i>
+            </div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900"><%= activity[:action] %> <%= activity[:target] %></p>
+            <p class="text-sm text-gray-500"><%= time_ago_in_words(activity[:time]) %> ago</p>
+          </div>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</div> 

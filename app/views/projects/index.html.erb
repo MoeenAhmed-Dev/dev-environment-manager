@@ -1,0 +1,76 @@
+<div class="bg-white shadow overflow-hidden sm:rounded-md">
+  <div class="px-4 py-5 sm:px-6 flex justify-between items-center">
+    <div>
+      <h3 class="text-lg leading-6 font-medium text-gray-900">All Projects</h3>
+      <p class="mt-1 max-w-2xl text-sm text-gray-500">Manage your development environments</p>
+    </div>
+    <%= link_to new_project_path, class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700" do %>
+      <i class="fas fa-plus mr-2"></i>
+      New Project
+    <% end %>
+  </div>
+  
+  <ul class="divide-y divide-gray-200">
+    <% @projects.each do |project| %>
+      <li class="px-4 py-4 hover:bg-gray-50">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center min-w-0 flex-1">
+            <div class="flex-shrink-0">
+              <i class="fas fa-folder text-2xl <%= project.running? ? 'text-blue-600' : 'text-gray-400' %>"></i>
+            </div>
+            <div class="ml-4 min-w-0 flex-1">
+              <div class="flex items-center">
+                <span class="status-indicator status-<%= project.status %>"></span>
+                <h4 class="text-lg font-medium text-gray-900"><%= project.name %></h4>
+              </div>
+              <p class="text-sm text-gray-500 mt-1"><%= project.description %></p>
+              
+              <!-- Container Status -->
+              <div class="mt-3 space-y-1">
+                <% project.project_containers.each do |container| %>
+                  <div class="flex items-center text-xs text-gray-600">
+                    <span class="status-indicator status-<%= container.status %>"></span>
+                    <span class="font-medium"><%= container.name %></span>
+                    <% if container.port_mappings.any? %>
+                      <span class="ml-2 text-gray-400">(port <%= container.port_mappings.first.host_port %>)</span>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex items-center space-x-2">
+            <div class="text-right text-sm text-gray-500 mr-4">
+              <% usage = project.resource_usage %>
+              <div>CPU: <%= usage[:cpu_percent].round %>%</div>
+              <div>RAM: <%= usage[:memory_mb].round %>MB</div>
+            </div>
+            
+            <% if project.running? %>
+              <%= link_to stop_project_path(project), method: :patch, class: "inline-flex items-center px-3 py-1.5 border border-gray-300 text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50" do %>
+                <i class="fas fa-stop mr-1"></i>
+                Stop
+              <% end %>
+            <% else %>
+              <%= link_to start_project_path(project), method: :patch, class: "inline-flex items-center px-3 py-1.5 border border-green-300 text-xs font-medium rounded text-green-700 bg-green-50 hover:bg-green-100" do %>
+                <i class="fas fa-play mr-1"></i>
+                Start
+              <% end %>
+            <% end %>
+            
+            <%= link_to project_path(project), class: "inline-flex items-center px-3 py-1.5 border border-gray-300 text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50" do %>
+              <i class="fas fa-eye mr-1"></i>
+              View
+            <% end %>
+            
+            <%= link_to edit_project_path(project), class: "inline-flex items-center px-3 py-1.5 border border-gray-300 text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50" do %>
+              <i class="fas fa-edit mr-1"></i>
+              Edit
+            <% end %>
+          </div>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</div> 

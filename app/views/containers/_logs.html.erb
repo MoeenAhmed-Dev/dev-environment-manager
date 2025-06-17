@@ -1,0 +1,9 @@
+<div class="log-container p-4 rounded-md max-h-64 overflow-y-auto">
+  <% if logs.any? %>
+    <% logs.each do |log| %>
+      <div class="text-green-400"><%= log %></div>
+    <% end %>
+  <% else %>
+    <div class="text-gray-400">No logs available</div>
+  <% end %>
+</div> 
